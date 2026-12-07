@@ -7,7 +7,8 @@ const LIST_FIELDS = ['login', 'type', 'avatar_url', 'html_url'];
 
 export function publicProfile(value, expectedID = null) {
   if (!value || !Number.isSafeInteger(value.id) || value.id < 1 || (expectedID !== null && value.id !== expectedID)) throw new Error('GitHub profile numeric ID mismatch');
-  if (typeof value.login !== 'string' || value.login.length > 100 || !/^[A-Za-z0-9-]+(?:\[bot\])?$/u.test(value.login)) throw new Error('Invalid GitHub login');
+  // Preserve underscores returned for public historical accounts.
+  if (typeof value.login !== 'string' || value.login.length > 100 || !/^[A-Za-z0-9_-]+(?:\[bot\])?$/u.test(value.login)) throw new Error('Invalid GitHub login');
   const github = { id: value.id };
   for (const field of STRINGS) github[field] = typeof value[field] === 'string' ? value[field] : null;
   for (const field of NUMBERS) github[field] = Number.isSafeInteger(value[field]) && value[field] >= 0 ? value[field] : null;

@@ -23,6 +23,8 @@ DevRel 将 GitHub 公开账号资料保存为可持续更新的 JSON 索引，�
 
 尚未补全的字段保存为 `null`。一个待同步账号的粉丝数未知，不会被填成 `0`。当前数据协议不推断技能、工作意愿、开发者能力或所在地区；公司和地区保持用户在 GitHub 公开填写的文字。
 
+用户名同样保留 API 原文，包括 `up_the_irons` 这类带下划线的历史账号和带 `[bot]` 后缀的机器人账号。采集校验接受这些公开历史值，并继续限制长度和可用字符。
+
 ## 同步与发布
 
 ```mermaid
@@ -121,7 +123,9 @@ npm run build
 
 采集命令按顺序读取 `DEVREL_GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_TOKEN` 环境变量。公开接口也可匿名调用，匿名配额会更低。Token 只放在环境变量或 Actions 的凭据服务中，生成的数据、日志和 Pages 文件均不包含凭据。
 
-将公开仓库的 Pages Source 设为 **GitHub Actions**，运行 **Sync public accounts and publish JSON** 工作流即可开始。仓库默认分支为 `main`，并发组保证一次只有一个同步任务写入检查点。工作流需要 `contents: write`、`pages: write` 和 `id-token: write`。
+将公开仓库的 Pages Source 设为 **GitHub Actions**，运行 **Sync public accounts and publish JSON** 工作流即可开始。仓库默认分支为 `main`，并发组保证一次只有一个同步任务写入检查点。工作流需要 `actions: read`、`contents: write`、`pages: write` 和 `id-token: write`。
+
+上传 Pages 制品后，工作流每 5 秒查询本轮运行的制品列表，最多等待 60 秒。只有列表中出现本次上传返回的制品 ID，且名称为 `github-pages`、尚未过期，才开始部署。超时或权限错误会明确失败；采集步骤的失败状态也继续保留。[GitHub Actions artifacts API](https://docs.github.com/en/rest/actions/artifacts#list-workflow-run-artifacts)
 
 如需仅恢复发布，手动运行工作流时将 `sync` 设为 `false`。这会复用当前数据版本。`DEVREL_CONFIG`、`DEVREL_DATA`、`DEVREL_OUTPUT` 可分别指定配置、数据目录和构建输出目录，默认是 `config.json`、`data` 和 `_site`。
 

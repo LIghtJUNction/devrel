@@ -24,6 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -75,12 +76,21 @@ jobs:
       - uses: actions/configure-pages@v5
         if: steps.build.outcome == 'success' && steps.checkpoint.outcome == 'success'
       - uses: actions/upload-pages-artifact@v3
+        id: pages_artifact
         if: steps.build.outcome == 'success' && steps.checkpoint.outcome == 'success'
         with:
+          name: github-pages
           path: _site
+      - name: Wait for this run's Pages artifact to be visible
+        id: pages_visible
+        if: steps.pages_artifact.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages_artifact.outputs.artifact_id }}
+        run: timeout 60s node scripts/wait-pages-artifact.mjs
       - name: Deploy JSON
         id: deployment
-        if: steps.build.outcome == 'success' && steps.checkpoint.outcome == 'success'
+        if: steps.build.outcome == 'success' && steps.checkpoint.outcome == 'success' && steps.pages_visible.outcome == 'success'
         uses: actions/deploy-pages@v4
       - name: Retain the collection or publication failure
         if: always() && (steps.sync.outcome == 'failure' || steps.build.outcome == 'failure')

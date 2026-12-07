@@ -9,6 +9,6 @@
   "scripts": {
     "sync": "node scripts/sync.mjs",
     "build": "node scripts/publish.mjs",
-    "test": "node --test test/index.test.mjs test/sync.test.mjs test/github.test.mjs test/publish.test.mjs"
+    "test": "node --test test/index.test.mjs test/sync.test.mjs test/github.test.mjs test/publish.test.mjs test/pages-artifact.test.mjs"
   }
 }

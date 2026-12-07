@@ -57,6 +57,8 @@
 
 每个记录具有 `github` 与 `meta` 两个对象。`github` 包含 `id`、`login`、`type`、`avatar_url`、`html_url`、`name`、`bio`、`company`、`location`、`blog`、`public_repos`、`public_gists`、`followers`、`following`、`created_at`、`updated_at`。已发现但未补全的详情字段为 `null`。
 
+`login` 按 API 原文保存，接受 ASCII 字母、数字、连字符、历史下划线，以及可选的 `[bot]` 后缀，总长不超过 100 个字符。读者应接受历史用户名，例如 `up_the_irons`，不要套用新账号注册规则改写或拒绝已有公开记录。
+
 `meta` 包含 `status`、`source_url`、`checked_at`、`fetched_at` 和 `etag`。`status` 是 `pending`、`ready` 或 `unavailable`；时间和 ETag 允许 `null`。`304` 只更新检查时间，`404` 保留最后资料并改为 `unavailable`。所有数值 ID 和计数必须是 JavaScript 安全整数。
 
 资料 URL 是原始公开数据。展示端应检查可点击链接协议并安全渲染文本；资料中的字符串不能作为 HTML、命令或配置执行。

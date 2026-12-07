@@ -120,6 +120,34 @@ test('null metadata is retained and bot accounts can be indexed', () => {
   assert.equal(value.name, null);
 });
 
+test('a real legacy underscore login survives listing, detail hydration and the saved checkpoint unchanged', async (t) => {
+  const root = await directory(t);
+  const config = settings();
+  config.sync.discovery_pages = 1;
+  config.sync.hydrate_limit = 1;
+  const legacy = { id: 121, login: 'up_the_irons', type: 'User' };
+  let store = await Store.open(root, config);
+  const api = new FakeAPI((path) => {
+    if (path === '/users?since=0&per_page=100') return ok([legacy]);
+    assert.equal(path, '/user/121');
+    return ok(legacy);
+  });
+  const result = await synchronize(store, api, { now: NOW });
+  assert.equal(result.sync.discovery_since, 121);
+  assert.equal(result.counts.ready, 1);
+  assert.equal(api.requests, 2);
+  store = await Store.open(root, config);
+  assert.equal((await store.get(121)).github.login, legacy.login);
+  assert.equal((await store.get(121)).github.followers, null);
+  assert.equal((await store.get(121)).meta.status, 'ready');
+});
+
+test('allowing historical underscores retains the login character and length restrictions', () => {
+  for (const login of ['', 'a/b', 'a\\b', 'a b', 'a\nb', 'a?b', 'a#b', 'a[other]', 'a[bot]/x', 'a'.repeat(101)]) {
+    assert.throws(() => publicProfile({ id: 121, login, type: 'User' }), /Invalid GitHub login/u);
+  }
+});
+
 test('a persisted Retry-After defers manual and push-triggered runs without making an API request', async (t) => {
   const root = await directory(t);
   const config = settings();
