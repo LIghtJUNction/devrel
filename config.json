@@ -1,0 +1,36 @@
+{
+  "repository": "LIghtJUNction/devrel",
+  "api": "https://api.github.com",
+  "api_version": "2026-03-10",
+  "bucket_size": 4096,
+  "bootstrap_logins": ["LIghtJUNction"],
+  "sync": {
+    "max_requests": 900,
+    "discovery_pages": 8,
+    "hydrate_limit": 800,
+    "refresh_limit": 40,
+    "refresh_buckets": 8,
+    "refresh_hours": 168,
+    "reconcile_pages": 1,
+    "reserve_requests": 100,
+    "release_budget": {
+      "max_requests": 650,
+      "reserve_requests": 350,
+      "discovery_pages": 5,
+      "hydrate_limit": 550,
+      "refresh_limit": 80
+    }
+  },
+  "storage": {
+    "max_file_bytes": 62914560,
+    "term_shard_bytes": 2097152,
+    "max_repository_data_bytes": 3221225472
+  },
+  "publish": {
+    "mode": "auto",
+    "pages_budget_bytes": 734003200,
+    "release_asset_bytes": 62914560,
+    "max_upload_requests": 300,
+    "write_interval_ms": 1000
+  }
+}

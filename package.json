@@ -1,0 +1,14 @@
+{
+  "name": "@lightjunction/devrel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Incremental public GitHub account metadata and a sparse JSON search index.",
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "build": "node scripts/publish.mjs",
+    "test": "node --test test/index.test.mjs test/sync.test.mjs test/github.test.mjs test/publish.test.mjs"
+  }
+}
