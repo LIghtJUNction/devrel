@@ -37,11 +37,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 1
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - name: Verify the collector and data protocol
@@ -73,9 +73,9 @@ jobs:
             git commit -m 'data: checkpoint public GitHub account metadata'
             git push origin HEAD:main
           fi
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: steps.build.outcome == 'success' && steps.checkpoint.outcome == 'success'
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         id: pages_artifact
         if: steps.build.outcome == 'success' && steps.checkpoint.outcome == 'success'
         with:
@@ -91,7 +91,7 @@ jobs:
       - name: Deploy JSON
         id: deployment
         if: steps.build.outcome == 'success' && steps.checkpoint.outcome == 'success' && steps.pages_visible.outcome == 'success'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: Retain the collection or publication failure
         if: always() && (steps.sync.outcome == 'failure' || steps.build.outcome == 'failure')
         run: |
